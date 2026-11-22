@@ -37,14 +37,14 @@
 
     const prefixBase = `${p}-${track}-`;
     let priorCount = 0;
-    const histKeys = ["ipm_mock_history_v1", "jee_mock_history_v1", "neet_mock_history_v1"];
+    const histKeys = ["goalisb_jee_full_mock_ledger_v1", "goalisb_neet_full_mock_ledger_v1", "ipm_mock_history_v1"];
     for (const k of histKeys) {
       try {
         const arr = JSON.parse(localStorage.getItem(k) || "[]");
         if (Array.isArray(arr)) {
           priorCount += arr.filter(h => {
             if (!h) return false;
-            const sid = String(h.serialId || "");
+            const sid = String(h.serialId || h.sessionId || "");
             if (sid.startsWith(prefixBase)) return true;
             if (!isPractice && Number(h.score || 0) > 0 && !sid.includes("PRAC-")) {
               if (p === "JEE" && track.startsWith("ADV")) return /adv/i.test(String(h.blueprint || sid));
@@ -227,9 +227,8 @@
     const container = navBtns[0].parentElement;
     if (!container) return;
 
-    const activeBtn = navBtns.find(b => b.className && (b.className.includes("bg-indigo-600") || b.className.includes("bg-emerald-600")));
-    const detectedNum = activeBtn ? Number((activeBtn.textContent.trim().match(/^([1-7])\./) || [0, 1])[1]) : Number(window._JN_ACTIVE_TAB || 1);
-    const isTrapView = !!document.getElementById('jn-ai-doubts-card'); const curNum = isTrapView ? 6 : Number(window._JN_ACTIVE_TAB || detectedNum || 1);
+    const isTrapView = !!document.getElementById("jn-ai-doubts-card");
+    const curNum = isTrapView ? 6 : Number(window._ACTIVE_SCI_TAB || window._JN_ACTIVE_TAB || 1);
 
     const isNeet = PORTAL === "NEET";
     const activeCls = isNeet ? "bg-emerald-600 text-white shadow-sm" : "bg-indigo-600 text-white shadow-sm";
@@ -246,6 +245,7 @@
 
   window.selectJeeNeetTab = function (tabNum) {
     const n = Number(tabNum);
+    window._ACTIVE_SCI_TAB = n;
     window._JN_ACTIVE_TAB = n;
     window.ACTIVE_TAB = n;
     window.scrollTo(0, 0);
